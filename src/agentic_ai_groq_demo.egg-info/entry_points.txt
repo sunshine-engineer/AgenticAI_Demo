@@ -1,0 +1,2 @@
+[console_scripts]
+agentic-demo = agentic_demo.cli:main
