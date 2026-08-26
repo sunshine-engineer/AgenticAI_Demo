@@ -1,19 +1,33 @@
-# Agentic AI Groq Demo
+# Agentic AI with Groq: Safe Tool-Use Patterns
 
-A small, safe support-operations application for learning agentic AI with Groq Cloud. The detailed walkthrough is in [`../Example.md`](../Example.md).
+A focused Python portfolio project demonstrating bounded, inspectable agentic workflows with Groq Cloud. It models simulated support operations: agents inspect dummy service status and propose dummy incident tickets, while deterministic application policy controls what can run.
+
+This is a learning and portfolio application, not a production service. It intentionally uses simulated data and in-memory state only.
 
 It demonstrates deterministic workflows, model-directed tool use, application policy, human approval, memory, supervisor/specialist handoffs, LangGraph interrupts/checkpoints, MCP tools/resources/prompts, tracing, validation, loop limits, and offline tests.
 
-## Quick start (PowerShell)
+## Architecture
 
-Use Python 3.11 or newer. Create a Groq API key in the Groq Console; never paste it into a source file.
+```text
+User request --> workflow or tool-calling agent --> typed tool registry --> policy gate --> dummy support store
+                                              |                         |
+                                              +--> Groq API (optional)  +--> human approval for writes
+```
+
+The bundled tools have no filesystem, shell, database, email, arbitrary network, or real ticket-system access.
+
+## Quick start
+
+Requirements: Python 3.11 or newer and Git. A Groq API key is needed only for commands that contact Groq.
 
 ```powershell
-cd D:\codex_autodoc\QA_Interview_Prep\03_TECHNICAL_ROUND\agentic_ai_groq_demo
+git clone https://github.com/sunshine-engineer/AgenticAI_Demo.git
+cd AgenticAI_Demo
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
-python -m pip install -e ".[all,dev]"
-$env:GROQ_API_KEY = "paste-your-key-in-this-terminal-only"
+python -m pip install --upgrade pip
+python -m pip install -e ".[all]"
+$env:GROQ_API_KEY = "paste-your-key-here"
 python -m agentic_demo model-check
 python -m agentic_demo workflow "The payments API is down. Find guidance and open a high-severity ticket."
 python -m agentic_demo agent "Check payments and create a high-severity ticket if degraded." --approve
@@ -24,15 +38,15 @@ python -m agentic_demo memory
 python -m unittest discover -s tests -v
 ```
 
-Default model: `qwen/qwen3.6-27b`. As verified in Groq's model catalog on 2026-08-20, this is a **preview** model, so it is appropriate for this disposable learning demo but may be retired at short notice and should not be treated as a production-stability choice. Run `model-check` before the demo and override it with a currently available tool-capable model when needed:
+The default requested model is `qwen/qwen3.6-27b`. Model access and availability vary by Groq account and can change; run `model-check` before a live demo. If it is unavailable, set `GROQ_MODEL` to a currently supported model that meets your tool-use requirements:
 
 ```powershell
-$env:GROQ_MODEL = "openai/gpt-oss-20b"
+$env:GROQ_MODEL = "your-available-model-id"
 ```
 
 The base application and tests use only Python's standard library. LangGraph and MCP are optional extras. Groq calls send prompts and tool outputs to a hosted service, so this demo intentionally uses dummy data only.
 
-The test command assumes the package was installed by the earlier `pip install -e ".[all,dev]"` command. Running test discovery from the repository root without that install will produce `ModuleNotFoundError: agentic_demo`; that is an import/setup failure, not a failing application test.
+Run the offline tests immediately after installation, before setting an API key. The test command assumes the package was installed by the earlier `pip install -e ".[all]"` command. Running test discovery from the repository root without that install will produce `ModuleNotFoundError: agentic_demo`; that is an import/setup failure, not a failing application test.
 
 ## What each command demonstrates
 
@@ -66,7 +80,7 @@ Do not describe a successful model call as a production evaluation. A meaningful
 - `401`: confirm the current terminal has the correct `GROQ_API_KEY`; never print or commit it.
 - `404` or model-not-found: run `model-check`, inspect the current Groq model catalog/project permissions, and set `GROQ_MODEL` to an available tool-capable model.
 - `429`: stop retrying aggressively; inspect the project rate-limit page and wait for the documented reset window.
-- Optional import error: install `.[graph]`, `.[mcp]`, or `.[all,dev]` as indicated.
+- Optional import error: install `.[graph]`, `.[mcp]`, or `.[all]` as indicated.
 - Tool loop or step-limit result: inspect the trace and model/tool contract; raising the limit is not automatically the correct fix.
 
 ## Production gaps
