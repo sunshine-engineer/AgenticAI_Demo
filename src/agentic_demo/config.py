@@ -10,7 +10,7 @@ from dataclasses import dataclass
 class Settings:
     groq_api_key: str = ""
     groq_base_url: str = "https://api.groq.com/openai/v1"
-    groq_model: str = "qwen/qwen3.6-27b"
+    groq_model: str = "qwen/qwen3.8-27b"
     request_timeout_seconds: float = 60.0
     max_agent_steps: int = 6
     max_tool_result_chars: int = 4_000
